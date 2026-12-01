@@ -1,7 +1,7 @@
 // app/services/[serviceSlug]/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -16,7 +16,45 @@ import { LeadFormModal } from '@/components/LeadFormModal';
 import { HeroLeadForm } from '@/components/HeroLeadForm';
 import { PricingSection } from '@/components/PricingSection';
 
-const serviceContent: Record<string, { intro: string[]; benefits: { title: string; desc: string }[]; candidateIntro: string; candidates: string[]; process: { title: string; desc: string }[] }> = {
+/* Inline markdown-link parser, the same [text](url) syntax the blog renderer uses.
+   Root-relative links use next/link; external links open in a new tab.
+   Plain text with no [..](..) is returned unchanged. */
+function renderInline(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const re = /\[([^\]]+)\]\(([^)]+)\)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let k = 0;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const [, label, href] = m;
+    if (href.startsWith('/')) {
+      out.push(<Link key={`il-${k++}`} href={href} className="inline-link">{label}</Link>);
+    } else {
+      out.push(<a key={`il-${k++}`} href={href} target="_blank" rel="noopener noreferrer" className="inline-link">{label}</a>);
+    }
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+interface ServiceContent {
+  intro: string[];
+  benefits: { title: string; desc: string }[];
+  candidateIntro: string;
+  candidates: string[];
+  process: { title: string; desc: string }[];
+  // Optional per-service overrides. Services without them keep the shared template wording.
+  headings?: { specification?: string; benefits?: string; areas?: string; candidates?: string; process?: string; faqs?: string };
+  sections?: { heading: string; paragraphs: string[] }[];
+  areasIntro?: string;
+  candidateOutro?: string;
+  costs?: { heading: string; paragraphs: string[]; includesHeading: string; includes: string[] };
+  generalFaqs?: boolean;
+}
+
+const serviceContent: Record<string, ServiceContent> = {
   'electric-sliding': {
     intro: [
       "Kent driveways throw up conditions that favour sliding gates more often than you might expect from a county in the South East. The chalk ridge of the North Downs creates sharp elevation changes between road and entrance, particularly on properties between Wrotham and Folkestone where the scarp face drops steeply. Through the Weald, between Tonbridge and Tenterden, clay soils on rolling terrain produce driveways that slope, curve, or both. In either situation, a sliding gate sidesteps the gradient problem by running horizontally along the boundary rather than sweeping through a vertical arc that the slope would obstruct.",
@@ -153,31 +191,116 @@ const serviceContent: Record<string, { intro: string[]; benefits: { title: strin
     ],
   },
   'gate-repair': {
+    headings: {
+      specification: 'Common Electric Gate Faults in Kent',
+      benefits: 'Points to Agree Before a Repair',
+      areas: 'Gate Repairs Across Kent',
+      candidates: 'Signs Your Gate Needs a Repair or Service',
+      process: 'Stages of a Gate Repair Visit',
+      faqs: 'Electric Gate Repair FAQs',
+    },
     intro: [
-      "Gate failures across Kent follow predictable patterns. Motor gearboxes wear out from insufficient lubrication or from being undersized for the gate weight. Control boards fail when moisture reaches the electronics through poorly sealed housings. Photocell pairs drift out of alignment after a vehicle nudge or frost heave, causing false stops with no actual obstruction. Hinges that were never correctly adjusted at installation produce a gate leaf that drops until the motor stalls trying to push it through the cycle. On coastal East Kent properties, add salt corrosion of control board contacts and relay switches to the list.",
-      "The majority of these faults resolve in a single visit by an engineer carrying diagnostic tools and common spares for the brands most widely installed across Kent: FAAC, BFT, CAME, Nice, and Beninca. Brand matters to repair speed because parts availability depends on the manufacturer support network, and the established brands maintain active spare parts catalogues for at least a decade after a model leaves production. Unbranded or imported motors installed by less experienced firms create a different scenario: the motor fails and replacement parts either do not exist in the UK supply chain or must be sourced internationally at significant delay.",
-      "Scheduled annual servicing is consistently the cheapest route to reliable gate operation. A service visit catches motor wear, lubrication breakdown, hinge fatigue, safety sensor drift, and battery backup degradation at the point where each is a low-cost adjustment rather than a high-cost failure. The same issues left until they cause a system breakdown produce an emergency callout fee, a more expensive repair, and a period of manual operation that is exactly the inconvenience the automation was installed to prevent.",
+      `Electric gate failures across Kent follow predictable patterns. Motor gearboxes wear out from too little lubrication or from being undersized for the gate. Control boards fail when moisture reaches the electronics through a poorly sealed housing, and underground motors in chambers that do not drain are a common weak point.Photocell pairs drift out of line after a knock from a car or frost heave, and the gate then stops with nothing in its path. Hinges that were never adjusted properly at installation let a leaf drop until the motor stalls trying to push it. On coastal properties from Whitstable round to Folkestone, salt can also corrode control board contacts, relay switches, hinges and sliding gate tracks.`,
+      `Whether a fault is fixed on the first visit usually depends on parts. The motors most often fitted on Kent driveways are FAAC, BFT, CAME, Nice and Beninca. Unbranded or imported motors are harder to repair: when one fails, replacement parts may not exist in the UK supply chain or may have to come from abroad, which can turn a simple repair into a new motor. Give the make and model from the motor label when you request a repair quote, so the engineer can bring the likely parts.`,
+      `Regular servicing is the cheapest route to a reliable gate. Gate Safe recommends [a service at least every six months](https://www.gate-safe.org/how-often-should-automatic-gates-be-maintained-or-serviced/) by a trained installer. A service visit catches motor wear, dry hinges and bearings, safety sensor drift and a tired backup battery while each is still a small adjustment. Left until the gate breaks down, the same faults bring a callout, a bigger repair and a spell of opening the gate by hand, which is the inconvenience the automation was meant to remove.`,
+    ],
+    sections: [
+      {
+        heading: 'Gates That Open Then Stop or Will Not Close',
+        paragraphs: [
+          `A gate that starts to move and then stops, or reverses part way, is usually reacting to its safety system rather than failing outright. Manufacturers' fault lists name three usual causes: a photocell that is blocked, dirty or knocked out of line; a limit switch that has failed or drifted; and something physically in the way, such as gravel in a sliding gate track or a leaf that has dropped onto the drive. A gate that opens normally but will not close belongs to the same family of faults, because the closing photocells or a safety edge are telling the control board that something is in the opening.`,
+          `Wiping the photocell lenses and clearing the track are fair checks for an owner. Bridging out a photocell or switching off a safety device to get the gate moving is not, because it removes the protection against the gate closing on a person or a car. If the gate still stops once the lenses and track are clean, an engineer will test each safety device in turn, check the limit settings and look for a mechanical bind before replacing anything.`,
+        ],
+      },
+      {
+        heading: 'Remote Control Faults',
+        paragraphs: [
+          `Remote faults are worth narrowing down before anyone visits. If one handset works and another does not, the fault is in that handset, usually a flat battery or a handset that has lost its pairing with the receiver, and re-pairing is a quick job. If no handset works but the gate still runs from a keypad, key switch or intercom, the receiver or its aerial is the suspect. If nothing at all moves the gate, the problem lies further back in the power supply, a fuse, the control board or the motor. Telling the engineer which of these you are seeing shortens the diagnosis.`,
+        ],
+      },
+      {
+        heading: 'Power Cuts, Battery Backup and the Manual Release',
+        paragraphs: [
+          `In a power cut, a gate without battery backup stops where it is. Every automated gate should have a manual release that disconnects the motor so the leaf can be moved by hand, and the key for it belongs somewhere you can reach in the dark. Where a backup battery is fitted, it keeps the gate running for a limited number of cycles, and an old battery holds less charge, so it should be checked at every service.`,
+          `Some control boards need to relearn their travel limits when the power returns, so a gate that runs slowly or stops short straight after [a power cut](/blog/electric-gates-in-a-power-cut/) may not be faulty at all. A gate left on manual will not move under power either, so lock the release again before you request a repair.`,
+        ],
+      },
+      {
+        heading: 'Salt Air Damage on Coastal Gates',
+        paragraphs: [
+          `Kent has a long coastline, and salt in the air can corrode gates near it.The Galvanizing Association says its C5-M marine corrosion values match the BS EN ISO 9223 classification, and that some coastal sites are more corrosive still, so painting galvanised steel in those places needs special precautions. In [Thanet](/location/thanet/), which has the sea on three sides, and along the seafront at [Folkestone](/location/folkestone/), salt can corrode gates set back from the beach as well as those on it.`,
+          `For a repair, that means looking beyond the motor. Salt can corrode hinge pins and bolts, the rack and rollers of a sliding gate and the contacts on the control board, and it can leave a film on photocell lenses, so these are the coastal faults to check for, along with chipped coating on the bottom rail. A repair that replaces a motor but leaves a seized hinge in place leaves the new motor straining against it. Where the steel itself is rusting through its coating, [galvanised steel under a marine-grade coat](/blog/coastal-gate-corrosion-protection/) or aluminium is the longer-term answer, and that is a replacement decision rather than a repair.`,
+        ],
+      },
+      {
+        heading: 'Force Testing and Safety Edges After a Repair',
+        paragraphs: [
+          `Any repair that touches the motor, the control board or the safety devices changes how the gate behaves, so the gate should be tested before the engineer leaves. HSE says powered gates need to be maintained to remain safe, and that where a gate relies on force limitation, the force has to be measured objectively with a test instrument along the lines of EN 12445 rather than judged by hand. BS EN 12453:2017+A1:2021 is the current edition of the standard at the centre of [electric gate safety regulations](/blog/electric-gate-safety-regulations-uk/). HSE notes that the 2017 editions replaced the older standards but were not intended to be applied retrospectively to existing gates, and that meeting the standard alone does not satisfy the Supply of Machinery (Safety) Regulations 2008.`,
+          `Passing a force test is not the whole story. In November 2026 Gate Safe warned that a gate can pass a force test and still be unsafe, because force is measured at set points and does not capture shearing or drawing-in hazards, and on a swing gate the force rises towards the hinge. Its advice is to start from a risk assessment, add non-contact devices such as photocells, and run the gate at the minimum force that works. Safety edges that are split or crushed, and photocells that have been knocked out of position, are worth replacing as part of a repair rather than left for the next service.`,
+        ],
+      },
+      {
+        heading: 'Repairs on a Gate Another Firm Installed',
+        paragraphs: [
+          `A gate fitted by another firm, or by a firm that has since closed, can still be repaired. HSE guidance is that simple servicing and the replacement of parts do not need a new conformity assessment, though a significant modification may. The duties under the Supply of Machinery (Safety) Regulations 2008 fall mainly on the Responsible Person who assembled or first supplied the gate, usually the manufacturer or installer, but anyone who repairs a gate must leave it safe. The original commissioning record, the motor make and model, and any earlier service reports all help, because they show how the gate was set up.`,
+        ],
+      },
+      {
+        heading: 'Owner Duties and Service Records',
+        paragraphs: [
+          `Homeowners with a private gate fall outside health and safety law, but HSE still strongly recommends regular checks, and Gate Safe points out that the owner remains liable if the gate hurts someone. Landlords and managing agents have ongoing duties set out in [HSE guidance on powered gates](https://www.hse.gov.uk/work-equipment-machinery/powered-gates/responsibilities.htm). In both cases, a record of each service, repair and force test is the simplest way to show the gate has been looked after, and a repair report belongs in that record as much as a service sheet does.`,
+        ],
+      },
+      {
+        heading: 'Repair or Replacement',
+        paragraphs: [
+          `Repair is the obvious choice when the fault is a sensor, a hinge, a remote or a control board and the gate itself is sound. Replacement starts to make sense when parts for the motor are no longer made, when the same component keeps failing, or when the gate is out of square, rusted through or too heavy for the motor driving it. In those cases a new motor on the existing gate, or a complete [automated gate system](/services/automated-gate-systems/), may cost less over the following years than a run of repairs.`,
+          `If the gate is replaced rather than repaired, the new one must not open outwards onto the road or pavement without the highway authority's consent. Under section 153 of the Highways Act 1980 the authority can serve notice requiring an outward-opening gate on a street to be altered, and failing to comply within eight days is an offence carrying a level 1 fine.`,
+        ],
+      },
     ],
     benefits: [
-      { title: 'Same-Day Attendance for Urgent Situations', desc: 'A gate stuck open that cannot be secured is treated as urgent. Ask for same-day attendance where the property cannot be made safe in the closed position.' },
-      { title: 'Diagnosis Before Any Work Begins', desc: 'Every callout starts with a structured diagnostic. You receive a clear fault explanation and a written repair quote before any work is carried out. No surprise charges.' },
-      { title: 'Van Stock for the Brands Kent Runs', desc: 'Engineers carry parts for FAAC, BFT, CAME, Nice, and Beninca. The majority of Kent callouts complete on the first visit because the right component is on the van.' },
-      { title: 'Service Contracts for Scheduled Maintenance', desc: 'Annual service contracts schedule the yearly service automatically and typically include priority callout response. The simplest way to keep the system maintained without relying on memory.' },
+      { title: 'Priority for a Gate Stuck Open', desc: 'A gate stuck open that cannot be secured is the urgent case. Say so when you request a repair quote, and ask whether the engineer can attend the same day or first make the gate safe in the closed position.' },
+      { title: 'A Written Diagnosis Before Work Starts', desc: 'Ask for the fault to be explained and the repair quoted in writing before any work is carried out. That lets you weigh a repair against a replacement part or a new motor, with no charges you did not agree to.' },
+      { title: 'Spares for the Motor on Your Gate', desc: 'Give the motor make and model when you ask for a quote. An engineer who carries parts for FAAC, BFT, CAME, Nice or Beninca can often finish the job on the first visit when the right part is on the van.' },
+      { title: 'A Service Plan and a Written Record', desc: 'A service plan books the visits so they are not left to memory, and the report from each visit, including the force readings, builds the record that shows the gate has been kept safe.' },
     ],
-    candidateIntro: "You should book a gate repair or service if:",
+    areasIntro: 'Repair and servicing enquiries are taken from the whole county. These are the main towns they come from',
+    candidateIntro: "Request a repair quote or book a service if:",
     candidates: [
-      "The gate has stopped responding to the remote, is travelling erratically, or is producing unfamiliar mechanical sounds",
+      "The gate opens then stops part way, reverses for no clear reason, or will not close at all",
+      "One remote works and another does not, or the gate ignores every handset",
       "The gate is stuck open and cannot be secured closed using the manual release",
-      "Safety sensors trigger when nothing is in the path, causing repeated stops during the gate cycle",
-      "The gate has not been serviced in the last 12 months and the motor warranty has not yet expired",
-      "A hinge has visible play or the gate leaf is dropping or misaligning with the closing post",
+      "The gate is grinding, scraping or running more slowly than it used to",
+      "A hinge has visible play, or the gate leaf is dropping or no longer meets the closing post",
+      "Salt has left rust on the hinges, track or motor brackets of a gate near the coast",
+      "The gate has not been serviced in the last six months, the interval Gate Safe recommends",
     ],
+    candidateOutro: 'Before the visit, note what the gate does and when it started: whether it stops at the same point every time, whether the fault began after a storm, a power cut or a knock from a car, and what the motor label says. That detail shortens the diagnosis.',
     process: [
-      { title: 'Callout and Systematic Diagnostic', desc: 'The engineer runs a structured check covering motor, control board, safety sensors, drive mechanism, hinges, and gate structure. Written fault report and repair quote provided before work starts.' },
-      { title: 'First-Visit Repair Where Possible', desc: 'If the fault can be resolved with parts on the van, the repair is completed immediately and the full system tested before the engineer leaves.' },
-      { title: 'Parts Order and Return Visit', desc: 'Where a component must be ordered, the gate is made safe in manual mode. Return visit scheduled once parts arrive, typically 1 to 5 working days for the main brands.' },
-      { title: 'Post-Repair System Test and Report', desc: 'After repair or servicing, motor travel limits, safety sensors, battery backup, and all access devices are tested. A written service report is provided.' },
+      { title: 'Callout and Fault Diagnosis', desc: 'The engineer checks the power supply, control board, motor, safety devices, drive mechanism, hinges and gate structure, then explains the fault and quotes the repair in writing before work starts.' },
+      { title: 'First-Visit Repair Where Possible', desc: 'If the fault can be fixed with parts on the van, the repair is done on the spot and the whole system is tested before the engineer leaves.' },
+      { title: 'Parts Order and Return Visit', desc: 'Where a part has to be ordered, the gate is left safe, usually closed and on manual release, and a return visit is booked once the part arrives.' },
+      { title: 'Force Test and Written Report', desc: 'After the repair, the travel limits, safety devices, backup battery and access devices are tested, the closing force is measured where the gate relies on force limitation, and the results go in a written report.' },
     ],
+    costs: {
+      heading: 'Repair Costs and What a Visit Includes',
+      paragraphs: [
+        'A gate repair quote usually has three parts: a callout and diagnostic charge, labour, and parts. The parts move the total most. Cleaning and realigning a photocell costs far less than a new control board or motor, and a part that has to be ordered adds a second visit. Ask for the callout charge before the visit and for the repair to be quoted in writing after the diagnosis, and treat any figure given before anyone has seen the gate as a guide only.',
+        'A service plan is priced separately from repairs. When comparing plans, check how many visits a year are included, whether force testing is part of every visit, and whether callouts or labour for faults between visits are covered or charged on top.',
+      ],
+      includesHeading: 'What a Repair or Service Visit Should Include',
+      includes: [
+        'Fault diagnosis covering the power supply, control board, wiring and motor',
+        'Tests of every safety device, including photocells and safety edges',
+        'Closing force measured with a test instrument where the gate relies on force limitation',
+        'Inspection and lubrication of hinges, gearboxes, rollers and any sliding gate track',
+        'Checks on the backup battery and the manual release',
+        'Remote handsets, keypads and intercoms tested and re-paired where needed',
+        'A written report of the faults found, the work done and the test results',
+      ],
+    },
+    generalFaqs: false,
   },
 };
 
@@ -189,7 +312,7 @@ const SERVICE_H1: Record<string, string> = {
   'wooden-driveway-gates': 'Wooden Driveway Gates in Kent',
   'metal-driveway-gates': 'Metal and Wrought Iron Driveway Gates in Kent',
   'automated-gate-systems': 'Automatic and Electric Gates in Kent',
-  'gate-repair-and-maintenance': 'Electric Gate Repairs and Servicing in Kent',
+  'gate-repair-and-maintenance': 'Electric Gate Repair in Kent',
 };
 
 const MAIN_TOWNS: [string, string][] = [['sevenoaks', 'Sevenoaks'], ['tunbridge-wells', 'Tunbridge Wells'], ['maidstone', 'Maidstone'], ['canterbury', 'Canterbury'], ['ashford', 'Ashford'], ['whitstable', 'Whitstable'], ['dartford', 'Dartford'], ['medway', 'Medway']];
@@ -203,7 +326,8 @@ export default function ServicePage({ params }: { params: { serviceSlug: string 
   const relatedPosts = (serviceRelatedPosts[service.slug] ?? [])
     .map(slug => blogArticles.find(b => b.slug === slug))
     .filter((b): b is NonNullable<typeof b> => Boolean(b) && !b?.draft);
-  const combinedFaqs = [...(service.faqs || []), ...FAQS_SERVICES];
+  const combinedFaqs = [...(service.faqs || []), ...(content.generalFaqs === false ? [] : FAQS_SERVICES)];
+  const headings = content.headings ?? {};
 
   return <>
     <LeadFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
@@ -227,13 +351,16 @@ export default function ServicePage({ params }: { params: { serviceSlug: string 
       </section>
       <div id="service-details" className="container-width detail-layout">
         <article className="service-body">
-          <section className="detail-section service-specification"><div><p className="eyebrow">The specification</p><h2>{service.title}: What You Need to Know</h2></div><div className="reading-copy">{content.intro.map(p => <p key={p}>{p}</p>)}</div></section>
-          <section className="detail-section"><h2>Benefits of {service.title}</h2><div className="benefit-list">{content.benefits.map(b => <div key={b.title}><h3>{b.title}</h3><p>{b.desc}</p></div>)}</div></section>
-          <section className="detail-section"><h2>{service.title} Across Kent</h2><p>Installers cover the whole county. These are the main towns enquiries come from, or <Link href="/location/" className="inline-link">see every area covered</Link>.</p><div className="town-link-list">{MAIN_TOWNS.map(([slug, town]) => <Link key={slug} href={`/location/${slug}/`}>{town}</Link>)}</div></section>
-          <section className="detail-section"><h2>Are {service.title} Right for Your Property?</h2><p>{content.candidateIntro}</p><ul className="specification-list">{content.candidates.map(c => <li key={c}>{c}</li>)}</ul><p>A site survey is always the right starting point. Your installer will assess the driveway, check planning position if relevant, and give you a firm recommendation based on what the site actually allows.</p></section>
-          <section className="detail-section"><h2>The Installation Process</h2><ol className="installation-process">{content.process.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.desc}</p></li>)}</ol></section>
-          <PricingSection serviceId={service.id} serviceName={service.title} />
-          <FAQ faqs={combinedFaqs} title={`${service.title} FAQs`} />
+          <section className="detail-section service-specification"><div><p className="eyebrow">The specification</p><h2>{headings.specification ?? `${service.title}: What You Need to Know`}</h2></div><div className="reading-copy">{content.intro.map(p => <p key={p}>{renderInline(p)}</p>)}</div></section>
+          {content.sections?.map(s => <section key={s.heading} className="detail-section"><h2>{s.heading}</h2><div className="reading-copy">{s.paragraphs.map(p => <p key={p}>{renderInline(p)}</p>)}</div></section>)}
+          <section className="detail-section"><h2>{headings.benefits ?? `Benefits of ${service.title}`}</h2><div className="benefit-list">{content.benefits.map(b => <div key={b.title}><h3>{b.title}</h3><p>{b.desc}</p></div>)}</div></section>
+          <section className="detail-section"><h2>{headings.areas ?? `${service.title} Across Kent`}</h2><p>{content.areasIntro ?? 'Installers cover the whole county. These are the main towns enquiries come from'}, or <Link href="/location/" className="inline-link">see every area covered</Link>.</p><div className="town-link-list">{MAIN_TOWNS.map(([slug, town]) => <Link key={slug} href={`/location/${slug}/`}>{town}</Link>)}</div></section>
+          <section className="detail-section"><h2>{headings.candidates ?? `Are ${service.title} Right for Your Property?`}</h2><p>{content.candidateIntro}</p><ul className="specification-list">{content.candidates.map(c => <li key={c}>{c}</li>)}</ul><p>{content.candidateOutro ?? 'A site survey is always the right starting point. Your installer will assess the driveway, check planning position if relevant, and give you a firm recommendation based on what the site actually allows.'}</p></section>
+          <section className="detail-section"><h2>{headings.process ?? 'The Installation Process'}</h2><ol className="installation-process">{content.process.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.desc}</p></li>)}</ol></section>
+          {content.costs
+            ? <section className="detail-section subpage-pricing"><h2>{content.costs.heading}</h2><div className="reading-copy">{content.costs.paragraphs.map(p => <p key={p}>{renderInline(p)}</p>)}</div><div className="price-inclusions"><h3>{content.costs.includesHeading}</h3><ul className="specification-list">{content.costs.includes.map(item => <li key={item}>{item}</li>)}</ul></div></section>
+            : <PricingSection serviceId={service.id} serviceName={service.title} />}
+          <FAQ faqs={combinedFaqs} title={headings.faqs ?? `${service.title} FAQs`} />
         </article>
 
       </div>

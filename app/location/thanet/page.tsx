@@ -69,7 +69,7 @@ export default function ThanetPage() {
               Thanet is an island in all but name, with the sea to the north, east and south-east and chalk cliffs at Cliftonville, Kingsgate and Broadstairs. Salt-laden wind does not stop at the seafront here; it carries across most of the isle. A plain powder coat over bare steel will chip and rust within a few winters, even several streets back.
             </p>
             <p>
-              The specification that lasts is <Link href="/blog/coastal-gate-corrosion-protection/" className={linkClass}>hot-dip galvanised steel with a marine-grade powder coat</Link>, or aluminium, which cannot rust. Hinges, bolts and motor brackets should be A4 stainless. Motors need sealed housings, and the control box is best kept behind a wall rather than facing the wind. Rinse the gate with fresh water after winter storms and have the photocells cleaned at every service.
+              The specification that lasts is <Link href="/blog/coastal-gate-corrosion-protection/" className={linkClass}>hot-dip galvanised steel with a marine-grade powder coat</Link>, or aluminium, which cannot rust. Hinges, bolts and motor brackets should be A4 stainless. Motors need sealed housings, and the control box is best kept behind a wall rather than facing the wind. Rinse the gate with fresh water after winter storms and have the photocells cleaned at every <Link href="/services/gate-repair-and-maintenance/" className={linkClass}>gate service</Link>.
             </p>
           </TownSection>
 

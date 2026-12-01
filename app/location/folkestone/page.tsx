@@ -74,7 +74,7 @@ export default function FolkestonePage() {
 
           <TownSection title="Channel Salt on the Seafront">
             <p>
-              The Leas, Sandgate Esplanade and the harbour face straight into the Channel. Salt spray settles on everything, and a standard powder coat over bare steel will chip and rust within a few winters. Specify <Link href="/blog/coastal-gate-corrosion-protection/" className={linkClass}>hot-dip galvanised steel under a marine-grade coat</Link> or aluminium, A4 stainless hinges and fixings, and motors with sealed housings. Rinse the gate with fresh water after storms and have the photocells cleaned at every service, because a lens clouded with salt can stop the gate closing.
+              The Leas, Sandgate Esplanade and the harbour face straight into the Channel. Salt spray settles on everything, and a standard powder coat over bare steel will chip and rust within a few winters. Specify <Link href="/blog/coastal-gate-corrosion-protection/" className={linkClass}>hot-dip galvanised steel under a marine-grade coat</Link> or aluminium, A4 stainless hinges and fixings, and motors with sealed housings. Rinse the gate with fresh water after storms and have the photocells cleaned at every service, because a lens clouded with salt can <Link href="/services/gate-repair-and-maintenance/" className={linkClass}>stop an electric gate closing</Link>.
             </p>
           </TownSection>
 

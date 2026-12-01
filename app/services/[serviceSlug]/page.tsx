@@ -28,8 +28,8 @@ const SERVICE_META: Record<string, { title: string; description: string }> = {
     description: 'Automatic gate systems in Kent: motors, safety edges and photocells, intercoms and app access, and automating existing gates. Request free quotes.',
   },
   'gate-repair-and-maintenance': {
-    title: 'Electric Gate Repairs and Servicing in Kent',
-    description: 'Electric gate repairs and servicing in Kent: gates that will not open or close, motor and photocell faults, and safety checks. Request a repair quote.',
+    title: 'Electric Gate Repair in Kent and Gate Servicing',
+    description: 'Electric gate repair in Kent: gates that stop or will not close, remote, motor and photocell faults, coastal salt damage and servicing. Request a repair quote.',
   },
 };
 

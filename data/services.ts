@@ -136,22 +136,38 @@ export const services: Service[] = [
     id: 'gate-repair',
     title: 'Gate Repair and Maintenance',
     slug: 'gate-repair-and-maintenance',
-    description: 'Diagnostic callouts, motor replacement, hinge realignment, safety sensor calibration, and annual service contracts across Kent. Most faults resolved on the first visit.',
+    description: 'Electric gate repair in Kent covers gates that stop part way or will not close, remotes that no longer work, failed motors, photocells and control boards, and coastal gates where salt has reached the hinges or electronics.',
     image: '/images/gates/gate-split-wrought-iron-vs-aluminium-sliding.png',
     icon: 'Users',
     color: 'rose',
     faqs: [
       {
         question: 'How often should electric driveway gates be serviced?',
-        answer: 'Once a year is the minimum for any automated gate system. A full service covers motor lubrication, gearbox inspection, drive belt or rack-and-pinion condition, hinge torque, safety sensor alignment and sensitivity testing, battery backup charge level, intercom function, and a visual inspection of the gate structure, posts, and finish. Annual servicing typically costs £120 to £210 in Kent and will extend the working life of the motor by several years. It also keeps the manufacturer warranty valid on systems still within the warranty period.',
+        answer: 'Gate Safe recommends that automatic gates are serviced at least every six months by a trained installer. A full service covers motor lubrication, gearbox inspection, the drive belt or rack and pinion, hinge condition, safety sensor alignment and force testing, the backup battery charge, intercom function, and a visual inspection of the gate structure, posts and finish. Regular servicing helps catch wear early. If the gate is still within its manufacturer warranty, check the warranty terms as well.',
+      },
+      {
+        question: 'Why does my electric gate open and then stop?',
+        answer: 'Usually because a safety device has been triggered or the gate has met resistance. Manufacturer fault lists name a blocked, dirty or misaligned photocell, a failed limit switch, and an obstruction such as gravel in the track as the usual causes. Clean the photocell lenses and clear the track first. If the gate still stops, have an engineer test the safety devices rather than switching them off.',
       },
       {
         question: 'My gate is making a grinding or scraping noise. What is causing it?',
-        answer: 'A grinding noise on a sliding gate is almost always debris in the track, a worn drive pinion, or a roller that has seized. On a swing gate, grinding usually points to a dry hinge, a worn motor gearbox, or a gate that has dropped slightly and is scraping the ground or pillar face. In both cases, stop using the gate on auto mode until an engineer has inspected it. Continuing to run a gate with a mechanical fault accelerates wear and can turn a minor repair into a motor replacement. Switch to manual mode using the release key and book a callout.',
+        answer: 'A grinding noise on a sliding gate is almost always debris in the track, a worn drive pinion, or a roller that has seized. On a swing gate, grinding usually points to a dry hinge, a worn motor gearbox, or a gate that has dropped slightly and is scraping the ground or pillar face. In both cases, stop using the gate on auto mode until an engineer has inspected it. Continuing to run a gate with a mechanical fault accelerates wear and can turn a minor repair into a motor replacement. Switch to manual mode using the release key and request a repair.',
       },
       {
-        question: 'How much does a gate repair callout cost in Kent?',
-        answer: 'Kent gate engineers typically charge a callout and diagnostic fee of £80 to £140, which covers the visit and a full assessment of the fault. Labour and parts are additional. Most common repairs, including motor replacement, photocell realignment, control board replacement, and hinge adjustment, come to between £230 and £620 all in on a single visit. Ask whether the engineer carries common spare parts for your motor brand (FAAC, BFT, CAME, Nice or Beninca), because that decides whether a fault can be fixed on the first visit.',
+        question: 'How much does an electric gate repair cost in Kent?',
+        answer: 'It depends mostly on the part. A repair quote usually splits into a callout and diagnostic charge, labour and parts, and realigning a photocell or adjusting a hinge costs far less than replacing a motor or control board. Ask for the callout charge before the visit, and ask whether the engineer carries spare parts for your motor brand (FAAC, BFT, CAME, Nice or Beninca), because that decides whether a fault can be fixed on the first visit.',
+      },
+      {
+        question: 'What should I do with an electric gate in a power cut?',
+        answer: 'Use the manual release to disconnect the motor and move the gate by hand, then lock the release again once the power is back, because a gate left on manual will not run. If a backup battery is fitted, it will run the gate for a limited number of cycles. If the gate behaves oddly when the power returns, it may need to relearn its travel limits before you assume there is a fault.',
+      },
+      {
+        question: 'Can a gate installed by another company be repaired?',
+        answer: 'Yes. HSE guidance is that simple servicing and replacing parts do not need a new conformity assessment, though a significant modification may. Have the motor make and model ready, along with any commissioning record or earlier service reports, so the engineer can see how the gate was set up.',
+      },
+      {
+        question: 'Does the law require me to have my gate serviced?',
+        answer: 'Not at a private home. Domestic owners fall outside health and safety law, but HSE strongly recommends regular checks, and Gate Safe points out that the owner remains liable if the gate causes harm. Landlords and managing agents have ongoing duties. Keeping service, repair and force test records is the simplest way to show the gate has been looked after.',
       },
     ],
   },

@@ -89,7 +89,7 @@ export default function DealPage() {
 
           <TownSection title="Salt Spray on Beach Street and The Strand">
             <p>
-              Deal and Walmer face an open, east-facing shingle beach. Beach Street, The Strand and the seafront streets take direct salt spray, which strips ordinary paint and rusts plain steel quickly. Use aluminium or <Link href="/blog/coastal-gate-corrosion-protection/" className={linkClass}>galvanised steel under a marine-grade coat</Link>, with A4 stainless fixings and sealed motors.
+              Deal and Walmer face an open, east-facing shingle beach. Beach Street, The Strand and the seafront streets take direct salt spray, which strips ordinary paint and rusts plain steel quickly. Use aluminium or <Link href="/blog/coastal-gate-corrosion-protection/" className={linkClass}>galvanised steel under a marine-grade coat</Link>, with A4 stainless fixings and sealed motors. Gate Safe recommends a service at least every six months, and on this stretch of seafront that is the visit that cleans salt off the photocells and hinges before it turns into an <Link href="/services/gate-repair-and-maintenance/" className={linkClass}>electric gate repair</Link>.
             </p>
             <p>
               Electric gates on the seafront are approved where they suit the house. In June 2025 an application at 44 The Strand in Walmer sought iron railings to the front and a <Link href="/services/electric-sliding-gates/" className={linkClass}>sliding electric gate</Link> to the rear. Putting the vehicle gate at the back and railings at the front kept the seafront elevation traditional.
