@@ -4,7 +4,7 @@ import { services, getServiceBySlug } from '@/data/services';
 import { pageMetadata } from '@/lib/seo';
 import ServiceClient from './ServiceClient';
 
-interface Props { params: { serviceSlug: string } }
+interface Props { params: Promise<{ serviceSlug: string }> }
 
 const SERVICE_META: Record<string, { title: string; description: string }> = {
   'electric-sliding-gates': {
@@ -37,14 +37,16 @@ export function generateStaticParams() {
   return services.map(s => ({ serviceSlug: s.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const service = getServiceBySlug(params.serviceSlug);
   if (!service) return {};
   const meta = SERVICE_META[service.slug] ?? { title: `${service.title} in Kent`, description: service.description };
   return pageMetadata({ ...meta, path: `/services/${service.slug}/`, image: service.image });
 }
 
-export default function ServicePage({ params }: Props) {
+export default async function ServicePage({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   if (!getServiceBySlug(params.serviceSlug)) notFound();
   return <ServiceClient params={params} />;
 }
